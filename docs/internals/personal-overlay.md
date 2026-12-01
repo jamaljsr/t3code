@@ -53,6 +53,10 @@ Panel text is wrapped for translation because `t3code/no-untranslated-copy` requ
 The personal tree is `diffs/ThreadDiffFileTree.tsx`. Upstream's `diffs/DiffFileTree.tsx` is used
 by the PR Code tab and can evolve independently.
 
+## Right panel width
+
+A thread's right panel remembers its own width, as upstream's does. A thread with no saved width opens at the width last chosen in any thread instead of upstream's fixed default. `ChatRightPanel.tsx` passes the shared key, and `useResizableWidth.ts` reads and writes it.
+
 ## Folding upstream
 
 Completed folds should leave a maintenance note with the source refs, conflict resolutions,
