@@ -30,6 +30,8 @@ export function ChatRightPanel(props: ChatRightPanelProps) {
   const inlineSize = usePreviewPanelInlineSize({
     container: workspaceLayoutElement,
     widthStorageKey,
+    // Personal fork: a thread with no saved width opens at the width last chosen in any thread.
+    lastUsedWidthStorageKey: "t3code:preview-panel-width:last-used",
   });
   if (!sheet) {
     return <RightPanelTabs {...tabs} mode="inline" maximized={maximized} inlineSize={inlineSize} />;
