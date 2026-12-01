@@ -37,14 +37,18 @@ The personal reader in `apps/server/src/vcs/GitVcsDriverCore.ts` replaces upstre
 - The branch-range source compares commits only: `base...HEAD`, plus the branch's commit list for the desktop commit filter.
 - A `commitSha` request, sent by commit links, returns one `commit` source: that commit against its first parent, from any local branch.
 
-Upstream's branch source ("Changes") instead compares the working tree with the merge base, so it also includes uncommitted and untracked files. Store clients show the personal meaning when connected to this fork. The desktop panel and the generic panel openings in `ChatView.tsx` default to the working tree; upstream defaults to its Changes view.
+Upstream's branch source ("Changes") instead compares the working tree with the merge base, so it also includes uncommitted and untracked files. Store clients show the personal meaning when connected to this fork. A thread with no stored selection opens on the working tree (`diffPanelStore.ts`), and so does a new diff tab (`useRightPanelActions.ts`); upstream defaults both to its Changes view. Otherwise the panel keeps the thread's last selection, as upstream does.
 
 ## Desktop panel
 
 Implementation: `apps/web/src/components/ThreadDiffPanel.tsx`.
-`apps/web/src/components/DiffPanel.tsx` re-exports it. When merging `main`, keep-ours on `DiffPanel.tsx`. Port individual upstream fixes by hand if they still apply (do not take stacked-hunk UI). Find in diffs comes from the shared code view; the panel never collapses files, so it passes a no-op reveal callback.
+`apps/web/src/components/DiffPanel.tsx` re-exports it. When merging `main`, keep-ours on `DiffPanel.tsx`. Port individual upstream fixes by hand if they still apply (do not take stacked-hunk UI). Find in diffs comes from the shared code view; the panel never collapses files, so it passes a no-op collapse callback.
 
 The panel reads its selection from upstream's `diffPanelStore.ts` and must handle every `DiffPanelSelection` kind. Upstream adds kinds for its own panel, such as tool calls and commits; a kind this panel does not handle shows as branch changes.
+
+The git actions Changes row (`GitActionsControl.tsx`) reads status totals. Upstream reads them from its panel's branch comparison, which here lists commits only.
+
+Panel text is wrapped for translation because `t3code/no-untranslated-copy` requires it. The personal strings are not in the catalogs under `apps/web/src/i18n/translations`, so `vp run i18n:check` reports them; English renders from the source text. Tests that render this text are browser tests, because the unit project does not set up translations.
 
 The personal tree is `diffs/ThreadDiffFileTree.tsx`. Upstream's `diffs/DiffFileTree.tsx` is used
 by the PR Code tab and can evolve independently.
@@ -53,7 +57,7 @@ by the PR Code tab and can evolve independently.
 
 Completed folds should leave a maintenance note with the source refs, conflict resolutions,
 semantic repairs, and compatibility audit. See
-[`personal-overlay-v0.0.34-merge.md`](personal-overlay-v0.0.34-merge.md) for the first example, and [v0.1.9](personal-overlay-v0.1.9-merge.md) for the latest fold.
+[`personal-overlay-v0.0.34-merge.md`](personal-overlay-v0.0.34-merge.md) for the first example, and [v0.1.13](personal-overlay-v0.1.13-merge.md) for the latest fold.
 
 On the machine the phone pairs to (`~/.t3`):
 
