@@ -1,3 +1,4 @@
+import { useGT } from "gt-react";
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 
 import {
@@ -14,6 +15,7 @@ interface DiffHunkNavProps {
 }
 
 export function DiffHunkNav({ hunkIndex, hunkCount, onPrevious, onNext }: DiffHunkNavProps) {
+  const gt = useGT();
   if (!shouldShowDiffHunkNav(hunkCount)) return null;
 
   const atStart = stepDiffHunkIndex(hunkIndex, hunkCount, -1) === hunkIndex;
@@ -28,7 +30,7 @@ export function DiffHunkNav({ hunkIndex, hunkCount, onPrevious, onNext }: DiffHu
       <button
         type="button"
         className={hunkNavButtonClassName}
-        aria-label="Previous hunk"
+        aria-label={gt("Previous hunk")}
         disabled={atStart}
         onClick={onPrevious}
       >
@@ -36,14 +38,14 @@ export function DiffHunkNav({ hunkIndex, hunkCount, onPrevious, onNext }: DiffHu
       </button>
       <span
         className="px-0.5 text-center text-2xs tabular-nums text-muted-foreground whitespace-nowrap"
-        aria-label={`Hunk ${label}`}
+        aria-label={gt("Hunk {label}", { label })}
       >
         {label}
       </span>
       <button
         type="button"
         className={hunkNavButtonClassName}
-        aria-label="Next hunk"
+        aria-label={gt("Next hunk")}
         disabled={atEnd}
         onClick={onNext}
       >

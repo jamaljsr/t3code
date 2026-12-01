@@ -1,20 +1,37 @@
+import { msg, T, useMessages } from "gt-react";
 import { memo, useState } from "react";
 import { ChevronRightIcon, FolderClosedIcon, FolderIcon } from "lucide-react";
 
 import { cn } from "~/lib/utils";
 import { buildTurnDiffTree, type TurnDiffTreeNode } from "../../lib/turnDiffTree";
 import type { TurnDiffFileChange } from "../../types";
-import { DiffStatLabel, hasNonZeroStat } from "../chat/DiffStatLabel";
+import { DiffStatLabel } from "../chat/DiffStatLabel";
 import { PierreEntryIcon } from "../chat/PierreEntryIcon";
 import { Spinner } from "../ui/spinner";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 
 const EMPTY_DIRECTORY_OVERRIDES: Record<string, boolean> = {};
 const FILE_STATUS_INDICATORS = {
-  added: { label: "Added", marker: "A", className: "text-diff-addition" },
-  modified: { label: "Modified", marker: "M", className: "text-warning" },
-  deleted: { label: "Deleted", marker: "D", className: "text-diff-deletion" },
-  renamed: { label: "Renamed", marker: "R", className: "text-info" },
+  added: {
+    label: msg("Added", { $context: "file change status" }),
+    marker: "A",
+    className: "text-diff-addition",
+  },
+  modified: {
+    label: msg("Modified", { $context: "file change status" }),
+    marker: "M",
+    className: "text-warning",
+  },
+  deleted: {
+    label: msg("Deleted", { $context: "file change status" }),
+    marker: "D",
+    className: "text-diff-deletion",
+  },
+  renamed: {
+    label: msg("Renamed", { $context: "file change status" }),
+    marker: "R",
+    className: "text-info",
+  },
 };
 
 export const ThreadDiffFileTree = memo(function ThreadDiffFileTree(props: {
@@ -39,6 +56,7 @@ export const ThreadDiffFileTree = memo(function ThreadDiffFileTree(props: {
   const directoryPathsKey = collectDirectoryPaths(treeNodes).join("\u0000");
   const hasDirectoryNodes = directoryPathsKey.length > 0;
   const expansionStateKey = `${allDirectoriesExpanded ? "expanded" : "collapsed"}\u0000${directoryPathsKey}`;
+  const messages = useMessages();
   const [directoryExpansionState, setDirectoryExpansionState] = useState<{
     key: string;
     overrides: Record<string, boolean>;
@@ -92,7 +110,7 @@ export const ThreadDiffFileTree = memo(function ThreadDiffFileTree(props: {
             <span className="truncate font-mono text-2xs text-muted-foreground/90 group-hover:text-foreground/90">
               {node.name}
             </span>
-            {hasNonZeroStat(node.stat) && (
+            {(node.stat.additions > 0 || node.stat.deletions > 0) && (
               <span className="ml-auto shrink-0 font-mono text-3xs tabular-nums">
                 <DiffStatLabel additions={node.stat.additions} deletions={node.stat.deletions} />
               </span>
@@ -147,9 +165,9 @@ export const ThreadDiffFileTree = memo(function ThreadDiffFileTree(props: {
                 <span aria-hidden="true" className={status.className}>
                   {status.marker}
                 </span>
-                <span className="sr-only">{status.label}</span>
+                <span className="sr-only">{messages(status.label)}</span>
               </TooltipTrigger>
-              <TooltipPopup>{status.label}</TooltipPopup>
+              <TooltipPopup>{messages(status.label)}</TooltipPopup>
             </Tooltip>
           ) : (
             <span aria-hidden="true" className="w-[1ch]" />
@@ -166,7 +184,9 @@ export const ThreadDiffFileTree = memo(function ThreadDiffFileTree(props: {
     <div className="space-y-0.5">
       {treeNodes.map((node) => renderTreeNode(node, 0))}
       {truncated ? (
-        <p className="px-3 py-1.5 text-3xs text-muted-foreground">File list truncated</p>
+        <p className="px-3 py-1.5 text-3xs text-muted-foreground">
+          <T>File list truncated</T>
+        </p>
       ) : null}
     </div>
   );

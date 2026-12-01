@@ -1,3 +1,4 @@
+import { T, Var } from "gt-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 function LoadingFileNotice({ path }: { path: string }) {
@@ -13,7 +14,9 @@ function LoadingFileNotice({ path }: { path: string }) {
       role="status"
       className="pointer-events-none absolute top-2 right-3 z-10 max-w-[80%] truncate rounded-md border border-border bg-background px-2 py-1 text-2xs text-muted-foreground shadow-sm"
     >
-      Loading {path}…
+      <T>
+        Loading <Var>{path}</Var>…
+      </T>
     </div>
   );
 }

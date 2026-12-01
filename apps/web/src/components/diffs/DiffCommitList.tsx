@@ -1,3 +1,4 @@
+import { T, useGT } from "gt-react";
 import { useState } from "react";
 import { ChevronRightIcon } from "lucide-react";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
@@ -40,6 +41,7 @@ export function DiffCommitList(props: {
     onSelectUncommitted,
     expandedOids: expandedOidsProp,
   } = props;
+  const gt = useGT();
   const [expandedOids, setExpandedOids] = useState<ReadonlySet<string>>(() => new Set());
   const expanded = expandedOidsProp ?? expandedOids;
 
@@ -58,7 +60,9 @@ export function DiffCommitList(props: {
   return (
     <div className="flex min-h-0 flex-col">
       {commitsError ? (
-        <p className="px-3 py-1.5 text-2xs text-muted-foreground">Couldn’t load commits</p>
+        <p className="px-3 py-1.5 text-2xs text-muted-foreground">
+          <T>Couldn’t load commits</T>
+        </p>
       ) : null}
       {showUncommitted ? (
         <button
@@ -70,7 +74,7 @@ export function DiffCommitList(props: {
           )}
           onClick={onSelectUncommitted}
         >
-          Uncommitted
+          <T>Uncommitted</T>
         </button>
       ) : null}
       <button
@@ -82,7 +86,7 @@ export function DiffCommitList(props: {
         )}
         onClick={onSelectAllChanges}
       >
-        All Changes
+        <T>All Changes</T>
       </button>
       {commits.map((commit) => {
         const isExpanded = expanded.has(commit.oid);
@@ -98,7 +102,11 @@ export function DiffCommitList(props: {
               {body.length > 0 ? (
                 <button
                   type="button"
-                  aria-label={`${isExpanded ? "Collapse" : "Expand"} commit message: ${commit.subject}`}
+                  aria-label={
+                    isExpanded
+                      ? gt("Collapse commit message: {subject}", { subject: commit.subject })
+                      : gt("Expand commit message: {subject}", { subject: commit.subject })
+                  }
                   aria-expanded={isExpanded}
                   className="mt-1 ml-3 shrink-0 rounded-sm text-muted-foreground/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                   onClick={() => {
@@ -148,7 +156,9 @@ export function DiffCommitList(props: {
         );
       })}
       {commitsTruncated ? (
-        <p className="px-3 py-1.5 text-3xs text-muted-foreground">Showing latest 100 commits</p>
+        <p className="px-3 py-1.5 text-3xs text-muted-foreground">
+          <T>Showing latest 100 commits</T>
+        </p>
       ) : null}
     </div>
   );

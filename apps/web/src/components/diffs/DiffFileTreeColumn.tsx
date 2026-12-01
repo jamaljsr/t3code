@@ -1,4 +1,5 @@
 import type { TimestampFormat } from "@t3tools/contracts/settings";
+import { useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useResizableWidth } from "~/hooks/useResizableWidth";
@@ -46,6 +47,7 @@ export function DiffFileTreeColumn({
   onSelectFile,
   commitList = null,
 }: DiffFileTreeColumnProps) {
+  const gt = useGT();
   const columnRef = useRef<HTMLDivElement>(null);
   const [panelWidth, setPanelWidth] = useState<number | null>(null);
   const maxWidth =
@@ -92,7 +94,7 @@ export function DiffFileTreeColumn({
       <div
         role="separator"
         aria-orientation="vertical"
-        aria-label="Resize file tree"
+        aria-label={gt("Resize file tree")}
         className="group absolute inset-y-0 -right-1 z-20 w-2 cursor-col-resize select-none"
         {...handlers}
       >
