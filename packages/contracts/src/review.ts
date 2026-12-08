@@ -1,5 +1,11 @@
 import * as Schema from "effect/Schema";
-import { GitRefName, IsoDateTime, NonNegativeInt, TrimmedNonEmptyString } from "./baseSchemas.ts";
+import {
+  GitRefName,
+  IsoDateTime,
+  NonBlankString,
+  NonNegativeInt,
+  TrimmedNonEmptyString,
+} from "./baseSchemas.ts";
 import { GitCommandError } from "./git.ts";
 import { VcsError } from "./vcs.ts";
 
@@ -18,7 +24,7 @@ export const ReviewDiffChangeType = Schema.Literals([
 export type ReviewDiffChangeType = typeof ReviewDiffChangeType.Type;
 
 export const ReviewDiffPreviewInput = Schema.Struct({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   baseRef: Schema.optional(GitRefName),
   // A branch-range file read reuses its preview's merge base instead of resolving it again.
   mergeBase: Schema.optionalKey(ReviewMergeBase),
@@ -28,6 +34,10 @@ export const ReviewDiffPreviewInput = Schema.Struct({
   trackedOnly: Schema.optionalKey(Schema.Boolean),
   /** From a trackedOnly result, so the complete read adds only the untracked files. */
   completionToken: Schema.optionalKey(Schema.String),
+  /** Opt into delta completion responses instead of resending tracked files. */
+  completionDelta: Schema.optionalKey(Schema.Boolean),
+  /** Attach per-file content fingerprints so patch caches survive unchanged refreshes. */
+  includeFileFingerprints: Schema.optionalKey(Schema.Boolean),
   metadataOnly: Schema.optionalKey(Schema.Boolean),
   file: Schema.optionalKey(
     Schema.Struct({
@@ -42,14 +52,14 @@ export const ReviewDiffPreviewInput = Schema.Struct({
 export type ReviewDiffPreviewInput = typeof ReviewDiffPreviewInput.Type;
 
 export const ReviewCommitDiffPreviewInput = Schema.Struct({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   commitOid: TrimmedNonEmptyString,
   ignoreWhitespace: Schema.optionalKey(Schema.Boolean),
 });
 export type ReviewCommitDiffPreviewInput = typeof ReviewCommitDiffPreviewInput.Type;
 
 export const ReviewBranchCommitsInput = Schema.Struct({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   baseRef: Schema.optional(GitRefName),
 });
 export type ReviewBranchCommitsInput = typeof ReviewBranchCommitsInput.Type;
@@ -102,6 +112,8 @@ export const ReviewDiffFileStat = Schema.Struct({
   changeType: Schema.optionalKey(ReviewDiffChangeType),
   additions: Schema.Number,
   deletions: Schema.Number,
+  // Content identity for patch cache invalidation; present only when requested.
+  fingerprint: Schema.optionalKey(TrimmedNonEmptyString),
 });
 export type ReviewDiffFileStat = typeof ReviewDiffFileStat.Type;
 
@@ -129,7 +141,7 @@ export const ReviewDiffPreviewSource = Schema.Struct({
 export type ReviewDiffPreviewSource = typeof ReviewDiffPreviewSource.Type;
 
 export const ReviewDiffFilePatchInput = Schema.Struct({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   sourceKind: ReviewDiffPreviewSourceKind,
   comparisonMode: Schema.optionalKey(Schema.Literal("direct")),
   changeType: ReviewDiffFileChangeType,
@@ -148,7 +160,7 @@ export const ReviewDiffFilePatchResult = Schema.Struct({
 export type ReviewDiffFilePatchResult = typeof ReviewDiffFilePatchResult.Type;
 
 export const ReviewDiffFileContentsInput = Schema.Struct({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   sourceKind: ReviewDiffPreviewSourceKind,
   comparisonMode: Schema.optionalKey(Schema.Literal("direct")),
   changeType: ReviewDiffChangeType,
@@ -166,11 +178,12 @@ export const ReviewDiffFileContentsResult = Schema.Struct({
 export type ReviewDiffFileContentsResult = typeof ReviewDiffFileContentsResult.Type;
 
 export const ReviewDiffPreviewResult = Schema.Struct({
-  cwd: TrimmedNonEmptyString,
+  cwd: NonBlankString,
   generatedAt: Schema.DateTimeUtc,
   sources: Schema.Array(ReviewDiffPreviewSource),
   incomplete: Schema.optionalKey(Schema.Boolean),
   completionToken: Schema.optionalKey(Schema.String),
+  completionMode: Schema.optionalKey(Schema.Literals(["unchanged", "append-files"])),
 });
 export type ReviewDiffPreviewResult = typeof ReviewDiffPreviewResult.Type;
 

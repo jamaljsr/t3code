@@ -94,7 +94,7 @@ export function DiffFileTreeColumn({
       <div
         role="separator"
         aria-orientation="vertical"
-        aria-label={gt("Resize file tree")}
+        aria-label={gt`Resize file tree`}
         className="group absolute inset-y-0 -right-1 z-20 w-2 cursor-col-resize select-none"
         {...handlers}
       >

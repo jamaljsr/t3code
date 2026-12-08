@@ -30,7 +30,7 @@ export function DiffHunkNav({ hunkIndex, hunkCount, onPrevious, onNext }: DiffHu
       <button
         type="button"
         className={hunkNavButtonClassName}
-        aria-label={gt("Previous hunk")}
+        aria-label={gt`Previous hunk`}
         disabled={atStart}
         onClick={onPrevious}
       >
@@ -38,14 +38,14 @@ export function DiffHunkNav({ hunkIndex, hunkCount, onPrevious, onNext }: DiffHu
       </button>
       <span
         className="px-0.5 text-center text-2xs tabular-nums text-muted-foreground whitespace-nowrap"
-        aria-label={gt("Hunk {label}", { label })}
+        aria-label={gt`Hunk ${{ label }}`}
       >
         {label}
       </span>
       <button
         type="button"
         className={hunkNavButtonClassName}
-        aria-label={gt("Next hunk")}
+        aria-label={gt`Next hunk`}
         disabled={atEnd}
         onClick={onNext}
       >

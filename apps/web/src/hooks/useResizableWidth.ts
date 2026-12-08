@@ -45,12 +45,12 @@ export function useResizableWidth(options: UseResizableWidthOptions): {
   const readWidth = (): number | null => {
     if (typeof window === "undefined") return null;
     try {
-      const stored =
+      return (
         getLocalStorageItem(storageKey, WidthSchema) ??
         (lastUsedStorageKey === undefined
           ? null
-          : getLocalStorageItem(lastUsedStorageKey, WidthSchema));
-      return stored === null ? null : clamp(stored);
+          : getLocalStorageItem(lastUsedStorageKey, WidthSchema))
+      );
     } catch (error) {
       console.error("Could not read persisted panel width.", error);
       return null;

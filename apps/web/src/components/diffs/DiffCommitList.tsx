@@ -104,8 +104,8 @@ export function DiffCommitList(props: {
                   type="button"
                   aria-label={
                     isExpanded
-                      ? gt("Collapse commit message: {subject}", { subject: commit.subject })
-                      : gt("Expand commit message: {subject}", { subject: commit.subject })
+                      ? gt`Collapse commit message: ${{ subject: commit.subject }}`
+                      : gt`Expand commit message: ${{ subject: commit.subject }}`
                   }
                   aria-expanded={isExpanded}
                   className="mt-1 ml-3 shrink-0 rounded-sm text-muted-foreground/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"

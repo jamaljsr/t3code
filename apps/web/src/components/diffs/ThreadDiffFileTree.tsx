@@ -13,22 +13,22 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 const EMPTY_DIRECTORY_OVERRIDES: Record<string, boolean> = {};
 const FILE_STATUS_INDICATORS = {
   added: {
-    label: msg("Added", { $context: "file change status" }),
+    label: msg({ context: "file change status" })`Added`,
     marker: "A",
     className: "text-diff-addition",
   },
   modified: {
-    label: msg("Modified", { $context: "file change status" }),
+    label: msg({ context: "file change status" })`Modified`,
     marker: "M",
     className: "text-warning",
   },
   deleted: {
-    label: msg("Deleted", { $context: "file change status" }),
+    label: msg({ context: "file change status" })`Deleted`,
     marker: "D",
     className: "text-diff-deletion",
   },
   renamed: {
-    label: msg("Renamed", { $context: "file change status" }),
+    label: msg({ context: "file change status" })`Renamed`,
     marker: "R",
     className: "text-info",
   },
