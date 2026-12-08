@@ -44,7 +44,7 @@ Upstream's branch source ("Changes") instead compares the working tree with the 
 Implementation: `apps/web/src/components/ThreadDiffPanel.tsx`.
 `apps/web/src/components/DiffPanel.tsx` re-exports it. When merging `main`, keep-ours on `DiffPanel.tsx`. Port individual upstream fixes by hand if they still apply (do not take stacked-hunk UI). Find in diffs comes from the shared code view; the panel never collapses files, so it passes a no-op collapse callback.
 
-The panel reads its selection from upstream's `diffPanelStore.ts` and must handle every `DiffPanelSelection` kind. Upstream adds kinds for its own panel, such as tool calls and commits; a kind this panel does not handle shows as branch changes.
+The panel reads its selection from upstream's `diffPanelStore.ts` and must handle every `DiffPanelSelection` kind. Upstream adds kinds for its own panel, such as tool calls and commits; a kind this panel does not handle shows as branch changes. The panel also ignores the repository path upstream stores for a nested repository's commit, and selects commits with none.
 
 The git actions Changes row (`GitActionsControl.tsx`) reads status totals. Upstream reads them from its panel's branch comparison, which here lists commits only.
 
@@ -61,7 +61,7 @@ A thread's right panel remembers its own width, as upstream's does. A thread wit
 
 Completed folds should leave a maintenance note with the source refs, conflict resolutions,
 semantic repairs, and compatibility audit. See
-[`personal-overlay-v0.0.34-merge.md`](personal-overlay-v0.0.34-merge.md) for the first example, and [v0.1.13](personal-overlay-v0.1.13-merge.md) for the latest fold.
+[`personal-overlay-v0.0.34-merge.md`](personal-overlay-v0.0.34-merge.md) for the first example, and [v0.1.15](personal-overlay-v0.1.15-merge.md) for the latest fold.
 
 On the machine the phone pairs to (`~/.t3`):
 
