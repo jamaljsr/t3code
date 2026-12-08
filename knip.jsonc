@@ -185,9 +185,6 @@
     },
     "packages/client-runtime": {
       "includeEntryExports": true,
-      // Personal fork: only upstream's diff panel and Changes row read this; the fork renders
-      // ThreadDiffPanel.tsx and status totals instead. See docs/internals/personal-overlay.md.
-      "ignoreIssues": { "src/state/revisionedQuery.ts": ["exports"] },
     },
     "packages/effect-acp": {
       "includeEntryExports": true,

@@ -27,7 +27,11 @@ import { createRef, useEffect, useEffectEvent, useRef, useState } from "react";
 import { isTestChangedFile } from "@t3tools/shared/changedFileKind";
 import { useOpenInPreferredEditor } from "../editorPreferences";
 import { type DraftId } from "../composerDraftStore";
-import { openDiffFilePrimaryAction } from "../diffFileActions";
+import { openDiffFilePrimaryAction, resolveDiffPathForWorkspace } from "../diffFileActions";
+import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
+import { isWorkspaceImagePreviewPath } from "@t3tools/shared/mediaPreview";
+import { ChatMarkdownAssetImage } from "./chat/ChatMarkdownMedia";
+import { workspaceAssetResource } from "./files/filePreviewMode";
 import { useFileContextMenuHandler } from "../fileContextMenu";
 import { useFilesystemReadAccess } from "~/state/filesystem";
 import { toolCallDiff } from "../lib/toolCallDiff";
@@ -70,7 +74,6 @@ import {
 } from "../lib/diffFileFocus";
 import { diffHunkScrollbarMarksForFile } from "../lib/diffHunkScrollbar";
 import { shouldShowDiffCommitPane } from "../lib/diffCommitList";
-import { useWorkspaceMutationRefresh } from "../hooks/useWorkspaceMutationRefresh";
 import { LIVE_REFRESH_MIN_INTERVAL_MS, useLiveRefresh } from "../hooks/useLiveRefresh";
 import {
   useProject,
@@ -115,7 +118,11 @@ import {
   DropdownMenuTrigger,
 } from "./ui/menu";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "./ui/tooltip";
-import { useEnvironmentQuery } from "../state/query";
+import { useEnvironmentQuery, useEnvironmentQueryRefresh } from "../state/query";
+import {
+  branchChangesStatusRevision,
+  revisionedQuery,
+} from "@t3tools/client-runtime/state/revisionedQuery";
 import { useAtomCommand } from "../state/use-atom-command";
 import { serverEnvironment } from "../state/server";
 import { reviewEnvironment } from "../state/review";
@@ -482,7 +489,9 @@ export default function DiffPanel({
         ? (state.branchBaseRefByThreadKey[scopedThreadKey(routeThreadRef)] ?? null)
         : null,
   );
-  const branchDiffPreview = useEnvironmentQuery(
+  const canRefreshGitDiff =
+    isGitRepo && !isPatchSelection && activeThread != null && activeCwd != null;
+  const branchDiffPreviewQuery =
     canReadFiles && !isPatchSelection && activeThread && activeCwd
       ? reviewEnvironment.diffPreview({
           environmentId: activeThread.environmentId,
@@ -492,8 +501,21 @@ export default function DiffPanel({
             ignoreWhitespace: diffIgnoreWhitespace,
           },
         })
-      : null,
-  );
+      : null;
+  // A commit or checkout from the Git menu changes status but not the workspace mutation id, so
+  // the preview follows status too. While hidden it follows neither, and showing it refetches
+  // once if either moved.
+  const statusRevision = branchChangesStatusRevision(gitStatusQuery.data);
+  const branchDiffPreviewAtom =
+    branchDiffPreviewQuery && visible && canRefreshGitDiff
+      ? revisionedQuery(
+          branchDiffPreviewQuery,
+          workspaceMutationId,
+          statusRevision === undefined ? {} : { detail: statusRevision },
+        )
+      : branchDiffPreviewQuery;
+  const branchDiffPreview = useEnvironmentQuery(branchDiffPreviewAtom);
+  const branchDiffPreviewIsPending = useEnvironmentQueryRefresh(branchDiffPreviewAtom).isPending;
   const workingTreeSource = branchDiffPreview.data?.sources.find(
     (source) => source.kind === "working-tree",
   );
@@ -587,20 +609,11 @@ export default function DiffPanel({
     { enabled: isGitRepo && selectedTurn !== undefined },
   );
   const refreshBranchDiffPreview = branchDiffPreview.refresh;
-  const canRefreshGitDiff =
-    isGitRepo && !isPatchSelection && activeThread != null && activeCwd != null;
   const activeThreadRefreshKey = routeThreadRef
     ? `${routeThreadRef.environmentId}:${routeThreadRef.threadId}`
     : null;
 
   const diffRefreshKey = `diff:${activeThreadRefreshKey ?? ""}`;
-
-  useWorkspaceMutationRefresh({
-    enabled: canRefreshGitDiff,
-    mutationId: workspaceMutationId,
-    refresh: refreshBranchDiffPreview,
-    resourceKey: diffRefreshKey,
-  });
 
   // The panel stays mounted while hidden, so showing it revalidates the diff; that also stands in
   // for focus events missed while hidden. A git diff is too costly to repeat on a timer. A diff
@@ -609,6 +622,9 @@ export default function DiffPanel({
   useLiveRefresh(
     branchDiffPreview.data !== null && !branchDiffPreview.isPending
       ? () => {
+          // A read that began after this render, such as a stale revision's refetch, is that
+          // revalidation.
+          if (branchDiffPreviewIsPending()) return false;
           if (Date.now() - branchDiffPreview.dataUpdatedAt < LIVE_REFRESH_MIN_INTERVAL_MS) {
             return false;
           }
@@ -766,6 +782,46 @@ export default function DiffPanel({
       ? selectedGitSource.manifest.find((file) => file.path === selectedPath)
       : undefined;
   const showBinaryGitFile = selectedGitFile?.binary === true;
+  // Git sends no patch for an image, so show the file itself when the working tree holds the
+  // version being reviewed: an uncommitted change, or a branch change with no uncommitted edit.
+  const binaryImagePath = (() => {
+    if (
+      !showBinaryGitFile ||
+      !selectedGitFile ||
+      selectedCommitOid !== null ||
+      selectedGitFile.changeType === "deleted" ||
+      !activeCwd ||
+      !isWorkspaceImagePreviewPath(selectedGitFile.path)
+    ) {
+      return null;
+    }
+    if (
+      selectedGitScope === "branch" &&
+      workingTreeSource?.manifest.some((file) => file.path === selectedGitFile.path)
+    ) {
+      return null;
+    }
+    const workspacePath = resolveDiffPathForWorkspace({
+      filePath: selectedGitFile.path,
+      workspaceRoot: activeCwd,
+      repositoryRoot: activeRepositoryRoot,
+    });
+    return workspacePath === null ? null : resolvePathLinkTarget(workspacePath, activeCwd);
+  })();
+  const binaryImageAsset =
+    binaryImagePath !== null && routeThreadRef && activeCwd
+      ? workspaceAssetResource({
+          kind: "workspace-file",
+          threadRef: routeThreadRef,
+          draft: false,
+          workspaceRoot: activeCwd,
+          absolutePath: binaryImagePath,
+        })
+      : null;
+  const binaryImageResource =
+    binaryImageAsset?._tag === "workspace-file" || binaryImageAsset?._tag === "media-file"
+      ? binaryImageAsset
+      : null;
   const displayedGitFile = gitFilePane.displayedFile;
   const gitRenderablePatch =
     isPatchSelection ||
@@ -1645,7 +1701,19 @@ export default function DiffPanel({
                   ) : null}
                 </div>
               ) : null}
-              {showBinaryGitFile ? (
+              {binaryImageResource && routeThreadRef && selectedGitFile ? (
+                <div className="flex min-h-0 flex-1 items-start justify-center overflow-auto scrollbar-gutter-both p-3">
+                  <ChatMarkdownAssetImage
+                    environmentId={routeThreadRef.environmentId}
+                    resource={binaryImageResource}
+                    alt={selectedGitFile.path}
+                    workspaceRoot={activeCwd}
+                    // A binary change keeps the same manifest entry, so follow each diff fetch
+                    // and Refresh re-reads the image too.
+                    workspaceMutationId={`${workspaceMutationId ?? ""}:${branchDiffPreview.dataUpdatedAt}`}
+                  />
+                </div>
+              ) : showBinaryGitFile ? (
                 <div className="flex h-full items-center justify-center px-3 py-2 text-xs text-muted-foreground/70">
                   <p>
                     <T>Cannot preview binary file.</T>
