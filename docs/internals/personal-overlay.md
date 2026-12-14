@@ -37,7 +37,7 @@ The personal reader in `apps/server/src/vcs/GitVcsDriverCore.ts` replaces upstre
 - The branch-range source compares commits only: `base...HEAD`, plus the branch's commit list for the desktop commit filter.
 - A `commitSha` request, sent by commit links, returns one `commit` source: that commit against its first parent, from any local branch.
 
-Upstream's branch source ("Changes") instead compares the working tree with the merge base, so it also includes uncommitted and untracked files. Store clients show the personal meaning when connected to this fork. A thread with no stored selection opens on the working tree (`diffPanelStore.ts`), and so does a new diff tab (`useRightPanelActions.ts`); upstream defaults both to its Changes view. Otherwise the panel keeps the thread's last selection, as upstream does.
+Upstream's branch source ("Changes") instead compares the working tree with the merge base, so it also includes uncommitted and untracked files. Store clients show the personal meaning when connected to this fork. A thread with no saved selection and a new diff tab use the last scope picked in the menu. The initial default is Working tree. If Latest turn is selected and the thread has no turn diff yet, the panel shows the working tree. Opening a commit or a file from chat doesn't change the default.
 
 ## Desktop panel
 
@@ -61,7 +61,7 @@ A thread's right panel remembers its own width, as upstream's does. A thread wit
 
 Completed folds should leave a maintenance note with the source refs, conflict resolutions,
 semantic repairs, and compatibility audit. See
-[`personal-overlay-v0.0.34-merge.md`](personal-overlay-v0.0.34-merge.md) for the first example, and [v0.1.15](personal-overlay-v0.1.15-merge.md) for the latest fold.
+[`personal-overlay-v0.0.34-merge.md`](personal-overlay-v0.0.34-merge.md) for the first example, and [v0.1.16](personal-overlay-v0.1.16-merge.md) for the latest fold.
 
 On the machine the phone pairs to (`~/.t3`):
 
