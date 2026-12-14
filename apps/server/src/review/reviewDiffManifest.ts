@@ -1,4 +1,5 @@
 import type { ReviewDiffFile, ReviewDiffFileChangeType } from "@t3tools/contracts";
+import { isBinaryFormat } from "../vcs/binaryFormatDiff.ts";
 
 type NumstatEntry = {
   additions: number | null;
@@ -30,7 +31,7 @@ function parseNumstatEntries(numstat: string): Map<string, NumstatEntry> {
     }
     if (path.length === 0) continue;
 
-    if (addedRaw === "-" && deletedRaw === "-") {
+    if ((addedRaw === "-" && deletedRaw === "-") || isBinaryFormat(path)) {
       entries.set(path, { additions: null, deletions: null, binary: true });
       continue;
     }
@@ -115,7 +116,7 @@ export function buildReviewDiffManifest(input: {
       changeType: "new",
       additions: null,
       deletions: null,
-      binary: false,
+      binary: isBinaryFormat(untrackedPath),
     });
   }
 
