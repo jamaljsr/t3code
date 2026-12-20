@@ -1,5 +1,5 @@
 import * as DateTime from "effect/DateTime";
-import { msg, T, useGT, Var } from "gt-react";
+import { mSource, msg, T, useGT, Var } from "gt-react";
 import { useAtomValue } from "@effect/atom-react";
 import type { FileDiffContentsLoader, FileDiffMetadata } from "@pierre/diffs";
 import type { EnvironmentThreadStructure } from "@t3tools/client-runtime/state/shell";
@@ -84,7 +84,6 @@ import {
   useThreadShell,
 } from "../state/entities";
 import { useClientSettings, updateClientSettings } from "../hooks/useSettings";
-import { m } from "../i18n/messages";
 import { formatShortTimestamp } from "../timestampFormat";
 import { DiffFilePathCopyButton } from "./DiffFilePathCopyButton";
 import { DiffPanelLoadingState, DiffPanelShell, type DiffPanelMode } from "./DiffPanelShell";
@@ -1933,7 +1932,7 @@ function gitFileLoadErrorMessage(error: unknown): string {
   if (typeof error === "string" && error.trim().length > 0) {
     return error;
   }
-  return m(msg`Failed to load file diff.`);
+  return mSource(msg`Failed to load file diff.`);
 }
 
 async function settleGitFileCommandResult<A, E>(
