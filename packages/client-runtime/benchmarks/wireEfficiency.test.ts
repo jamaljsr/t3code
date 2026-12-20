@@ -346,6 +346,7 @@ const measureDiffPatchRefetchesOnUnchangedPreview = Effect.fn(
                   diffHash: "unchanged-working-tree-hash",
                   truncated: false,
                   patchesDeferred: input.file === undefined,
+                  manifest: [],
                   files: filePaths.map((path) => ({
                     path,
                     previousPath: null,
