@@ -55,13 +55,13 @@ by the PR Code tab and can evolve independently.
 
 ## Right panel width
 
-A thread's right panel remembers its own width, as upstream's does. A thread with no saved width opens at the width last chosen in any thread instead of upstream's fixed default. `ChatRightPanel.tsx` passes the shared key, and `useResizableWidth.ts` reads and writes it.
+By default, each thread remembers its own panel width. A thread with no saved width opens at the last width chosen in any thread. `ChatRightPanel.tsx` passes the last-used key to `useResizableWidth.ts`. Turning on **Shared panel width** in Settings uses one width for all threads. Turning it off restores the per-thread widths.
 
 ## Folding upstream
 
 Completed folds should leave a maintenance note with the source refs, conflict resolutions,
 semantic repairs, and compatibility audit. See
-[`personal-overlay-v0.0.34-merge.md`](personal-overlay-v0.0.34-merge.md) for the first example, and [v0.1.16](personal-overlay-v0.1.16-merge.md) for the latest fold.
+[`personal-overlay-v0.0.34-merge.md`](personal-overlay-v0.0.34-merge.md) for the first example, and [v0.1.17](personal-overlay-v0.1.17-merge.md) for the latest fold.
 
 On the machine the phone pairs to (`~/.t3`):
 
